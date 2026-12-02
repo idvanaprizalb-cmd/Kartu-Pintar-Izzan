@@ -1,0 +1,404 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Kartu Dengar</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+/* Layout: satu kolom sempit di tengah. Beranda berisi lima pita kategori berwarna, layar main berisi satu kartu besar dengan dua kolom (cerita dan pertanyaan). */
+:root {
+  --bg: #fbf8f2;
+  --fg: #26231f;
+  --muted: #6b655c;
+  --surface: #ffffff;
+  --line: #e4ddd0;
+  --on-cat: #26231f;
+  --mt: #a4d96c;
+  --lg: #f5c97a;
+  --mm: #d9b8ee;
+  --nk: #94c9ee;
+  --kk: #eaa9b9;
+  --ok: #2f7d32;
+  --font-display: "Fredoka", "Trebuchet MS", system-ui, sans-serif;
+  --font-body: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #1b1a1f;
+    --fg: #f1ede6;
+    --muted: #b0a9bb;
+    --surface: #26242d;
+    --line: #3a3743;
+    --on-cat: #f6f2fb;
+    --mt: #3f6b22;
+    --lg: #8a5a14;
+    --mm: #61397f;
+    --nk: #2a5f8a;
+    --kk: #86404f;
+    --ok: #86d48a;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #1b1a1f;
+  --fg: #f1ede6;
+  --muted: #b0a9bb;
+  --surface: #26242d;
+  --line: #3a3743;
+  --on-cat: #f6f2fb;
+  --mt: #3f6b22;
+  --lg: #8a5a14;
+  --mm: #61397f;
+  --nk: #2a5f8a;
+  --kk: #86404f;
+  --ok: #86d48a;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: 17px;
+  line-height: 1.5;
+  padding-block: 20px 40px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 720px; margin: 0 auto; }
+h1, h2, h3 { font-family: var(--font-display); line-height: 1.15; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.2rem, 8vw, 3.2rem); font-weight: 700; }
+p { margin: 0; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible, input:focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; }
+
+.intro { display: flex; flex-direction: column; gap: 10px; margin-bottom: 24px; }
+.eyebrow { font-weight: 800; font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.lead { color: var(--muted); max-width: 52ch; }
+.age { display: inline-block; align-self: flex-start; border: 2px solid var(--fg); border-radius: 999px; padding: 4px 14px; font-weight: 800; font-size: .95rem; }
+
+.tiles { display: flex; flex-direction: column; gap: 12px; }
+.tile {
+  display: flex; align-items: center; gap: 16px; width: 100%; text-align: left;
+  background: var(--c); color: var(--on-cat); border: 0; border-radius: 22px; padding: 16px 18px;
+  transition: transform .15s ease;
+}
+.tile:hover { transform: translateY(-2px); }
+.tile .count { flex: none; width: 68px; text-align: center; font-family: var(--font-display); font-weight: 700; font-size: 2.1rem; line-height: 1; }
+.tile .count small { display: block; font-family: var(--font-body); font-size: .72rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; margin-top: 4px; }
+.tile .txt { min-width: 0; }
+.tile h2 { font-size: 1.4rem; margin-bottom: 2px; }
+.tile p { font-size: .95rem; opacity: .9; }
+.tile.mix { background: var(--surface); color: var(--fg); border: 2px dashed var(--fg); }
+
+.note { margin-top: 20px; font-size: .9rem; color: var(--muted); }
+
+.bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+.btn { border-radius: 999px; border: 2px solid var(--fg); background: transparent; padding: 9px 18px; font-weight: 800; }
+.btn:hover { background: var(--surface); }
+.btn.primary { background: var(--fg); color: var(--bg); }
+.btn.primary:hover { opacity: .88; }
+.btn.good { background: var(--ok); border-color: var(--ok); color: var(--bg); }
+.btn[disabled] { opacity: .45; cursor: default; }
+.progress { font-weight: 800; color: var(--muted); font-variant-numeric: tabular-nums; }
+.dots { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 16px; }
+.dot { width: 12px; height: 12px; border-radius: 50%; background: var(--line); }
+.dot.done { background: var(--ok); }
+.dot.skip { background: var(--muted); }
+.dot.now { outline: 3px solid var(--fg); outline-offset: 1px; }
+
+.card { background: var(--cat); border-radius: 28px; padding: 14px; color: var(--on-cat); }
+.chips { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 10px; margin-bottom: 12px; }
+.chip { background: var(--surface); color: var(--fg); border-radius: 999px; padding: 5px 14px; font-size: .88rem; font-weight: 700; min-width: 0; }
+.chip b { font-weight: 800; }
+.chip.code { flex: none; font-weight: 800; font-variant-numeric: tabular-nums; }
+.panel { background: var(--surface); color: var(--fg); border-radius: 20px; padding: 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 0; }
+.col { min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.col + .col { border-left: 2px solid var(--line); padding-left: 20px; margin-left: 20px; }
+.col h3 { font-size: 1.05rem; }
+.col p.body { font-size: 1.25rem; line-height: 1.4; }
+.hidden-story { color: var(--muted); font-style: italic; }
+.answer {
+  margin-top: auto; background: var(--cat); color: var(--on-cat); border-radius: 999px;
+  padding: 8px 16px; font-weight: 800; font-size: .98rem; min-height: 40px; display: flex; align-items: center;
+}
+.answer.wait { background: transparent; border: 2px dashed var(--line); color: var(--muted); font-weight: 700; }
+.credit { text-align: center; font-size: .78rem; color: var(--on-cat); opacity: .85; margin-top: 10px; font-weight: 700; }
+
+.actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.actions .grow { flex: 1 1 200px; }
+.toggle { display: flex; align-items: center; gap: 10px; margin-top: 18px; font-weight: 700; color: var(--muted); }
+.toggle input { width: 22px; height: 22px; accent-color: var(--fg); }
+.hint { margin-top: 12px; font-size: .9rem; color: var(--muted); }
+
+.result { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 20px 0; }
+.stars { display: flex; gap: 8px; }
+.stars svg { width: 44px; height: 44px; }
+.big { font-family: var(--font-display); font-size: 3.4rem; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+
+@media (max-width: 560px) {
+  .panel { grid-template-columns: 1fr; padding: 16px; }
+  .col + .col { border-left: 0; padding-left: 0; margin-left: 0; border-top: 2px solid var(--line); margin-top: 16px; padding-top: 16px; }
+  .tile .count { width: 54px; font-size: 1.8rem; }
+}
+@media (prefers-reduced-motion: reduce) { .tile { transition: none; } .tile:hover { transform: none; } }
+</style>
+
+<div class="wrap" id="app"></div>
+
+<script>
+var CATS = [
+  { id: "mt", prefix: "MT", name: "Matematika", cssVar: "--mt",
+    desc: "Berhitung, membandingkan jumlah, dan mengenali pola lewat cerita sehari-hari.",
+    cards: [
+      ["Lebih Banyak", "Ada 5 apel di piring dan 3 jeruk di keranjang.", "Mana yang lebih banyak, apel atau jeruk?", "Apel."],
+      ["Menjumlah", "Adi punya 2 kelereng, lalu Ibu memberinya 3 kelereng lagi.", "Sekarang kelereng Adi ada berapa?", "5 kelereng."],
+      ["Mengurang", "Ada 7 burung di pohon, lalu 2 burung terbang pergi.", "Berapa burung yang tersisa di pohon?", "5 burung."],
+      ["Pola", "Rina menyusun manik-manik: merah, biru, merah, biru, merah.", "Manik berikutnya berwarna apa?", "Biru."],
+      ["Menghitung", "Di taman ada 4 kupu-kupu dan 2 lebah.", "Ada berapa serangga di taman?", "6 serangga."],
+      ["Lebih Sedikit", "Kotak A berisi 8 pensil, kotak B berisi 5 pensil.", "Kotak mana yang pensilnya lebih sedikit?", "Kotak B."],
+      ["Urutan", "Budi berdiri di antrean. Ada 2 anak di depannya.", "Budi berada di urutan keberapa?", "Urutan ketiga."],
+      ["Menjumlah", "Ayah membeli 6 mangga di pasar dan 4 mangga di kebun.", "Berapa jumlah mangga Ayah?", "10 mangga."],
+      ["Mengurang", "Di piring ada 10 kue. Kakak makan 3 kue dan Adik makan 2 kue.", "Berapa kue yang masih ada?", "5 kue."],
+      ["Membagi", "Ibu punya 6 permen dan ingin membaginya sama rata untuk 2 anak.", "Setiap anak mendapat berapa permen?", "3 permen."]
+    ] },
+  { id: "lg", prefix: "LG", name: "Logika", cssVar: "--lg",
+    desc: "Menghubungkan petunjuk, memahami sebab dan akibat, lalu mencari jawaban yang masuk akal.",
+    cards: [
+      ["Cuaca", "Langit sangat gelap dan petir mulai terdengar.", "Apa yang sebaiknya dibawa saat keluar rumah?", "Payung."],
+      ["Sebab-Akibat", "Es krim Dito dibiarkan di bawah terik matahari.", "Apa yang terjadi pada es krim itu?", "Meleleh."],
+      ["Benda", "Sari ingin menulis di bukunya, tetapi ujung pensilnya tumpul.", "Apa yang perlu Sari lakukan?", "Meruncingkan pensil."],
+      ["Kebiasaan", "Listrik padam dan hari sudah malam.", "Apa yang bisa dinyalakan agar kamar terang?", "Senter."],
+      ["Kelompok", "Ada burung, ikan, dan kelinci.", "Hewan mana yang hidup di dalam air?", "Ikan."],
+      ["Urutan", "Ibu memasak nasi, lalu menyajikannya di piring, baru kita makan.", "Apa yang Ibu lakukan setelah memasak nasi?", "Menyajikannya di piring."],
+      ["Perbedaan", "Bola Raka bulat, sedangkan kotak mainannya bersudut.", "Mana yang bisa menggelinding?", "Bola."],
+      ["Sebab-Akibat", "Bunga di pot Lala layu dan tanahnya kering.", "Apa yang perlu Lala lakukan?", "Menyiram bunga."],
+      ["Teka-teki", "Aku punya empat kaki dan sebuah sandaran. Kamu duduk di atasku.", "Aku apa?", "Kursi."],
+      ["Cuaca", "Bayu memakai jas hujan dan sepatu bot. Jalanan basah dan ada genangan.", "Cuaca hari itu seperti apa?", "Hujan."]
+    ] },
+  { id: "mm", prefix: "MM", name: "Memory", cssVar: "--mm",
+    desc: "Mendengarkan cerita singkat, lalu menjawab siapa, sedang apa, di mana, dan detail lainnya.",
+    stories: [
+      { t: "Bu Ani sedang menyiram bunga mawar di halaman rumah. Di dekatnya, seekor kucing belang tidur di atas kursi.",
+        qs: [["Siapa", "Siapa yang sedang menyiram bunga?", "Bu Ani."], ["Sedang Apa", "Bu Ani sedang apa?", "Menyiram bunga."], ["Di Mana", "Di mana Bu Ani menyiram bunga?", "Di halaman rumah."], ["Hewan", "Hewan apa yang tidur di atas kursi?", "Kucing."]] },
+      { t: "Pak Budi sedang memancing ikan di sungai. Ia memakai topi hijau dan membawa dua ember.",
+        qs: [["Siapa", "Siapa yang sedang memancing?", "Pak Budi."], ["Sedang Apa", "Pak Budi sedang apa?", "Memancing ikan."], ["Di Mana", "Di mana Pak Budi memancing?", "Di sungai."], ["Warna", "Apa warna topi Pak Budi?", "Hijau."]] },
+      { t: "Kakak Dina sedang membaca buku cerita di perpustakaan sekolah. Ia duduk di dekat jendela.",
+        qs: [["Siapa", "Siapa yang sedang membaca buku?", "Kakak Dina."], ["Sedang Apa", "Kakak Dina sedang apa?", "Membaca buku cerita."], ["Di Mana", "Di mana Kakak Dina membaca?", "Di perpustakaan sekolah."], ["Tempat Duduk", "Kakak Dina duduk di dekat apa?", "Jendela."]] },
+      { t: "Adik Rudi sedang bermain bola bersama tiga temannya di lapangan. Bola itu berwarna putih.",
+        qs: [["Siapa", "Siapa yang bermain bola bersama tiga temannya?", "Adik Rudi."], ["Sedang Apa", "Rudi dan teman-temannya sedang apa?", "Bermain bola."], ["Di Mana", "Di mana mereka bermain bola?", "Di lapangan."], ["Berapa", "Berapa teman yang bermain bersama Rudi?", "Tiga teman."]] },
+      { t: "Nenek sedang memasak sup ayam di dapur. Cucunya, Mira, membantu mengupas wortel.",
+        qs: [["Siapa", "Siapa yang membantu Nenek?", "Mira."], ["Sedang Apa", "Nenek sedang apa?", "Memasak sup ayam."], ["Di Mana", "Di mana Nenek memasak?", "Di dapur."], ["Benda", "Apa yang dikupas Mira?", "Wortel."]] },
+      { t: "Ayah sedang mencuci mobil di depan rumah. Sabunnya berbusa banyak, dan Adit memegang selang air.",
+        qs: [["Siapa", "Siapa yang sedang mencuci mobil?", "Ayah."], ["Sedang Apa", "Ayah sedang apa?", "Mencuci mobil."], ["Di Mana", "Di mana Ayah mencuci mobil?", "Di depan rumah."], ["Siapa", "Siapa yang memegang selang air?", "Adit."]] },
+      { t: "Ibu guru sedang menggambar bentuk bulat di papan tulis. Anak-anak di kelas duduk rapi dan memperhatikan.",
+        qs: [["Siapa", "Siapa yang sedang menggambar?", "Ibu guru."], ["Sedang Apa", "Ibu guru sedang apa?", "Menggambar bentuk bulat."], ["Di Mana", "Di mana Ibu guru menggambar?", "Di papan tulis, di kelas."], ["Bentuk", "Bentuk apa yang digambar Ibu guru?", "Bentuk bulat."]] },
+      { t: "Kakek sedang membaca koran di teras sambil minum teh hangat. Seekor burung berkicau di pohon mangga.",
+        qs: [["Siapa", "Siapa yang sedang membaca koran?", "Kakek."], ["Sedang Apa", "Kakek sedang apa?", "Membaca koran sambil minum teh."], ["Di Mana", "Di mana Kakek membaca koran?", "Di teras."], ["Pohon", "Burung berkicau di pohon apa?", "Pohon mangga."]] },
+      { t: "Sinta dan Rina sedang bermain petak umpet di taman. Sinta bersembunyi di balik pohon yang besar.",
+        qs: [["Siapa", "Siapa yang bersembunyi?", "Sinta."], ["Sedang Apa", "Sinta dan Rina sedang apa?", "Bermain petak umpet."], ["Di Mana", "Di mana mereka bermain?", "Di taman."], ["Tempat", "Sinta bersembunyi di balik apa?", "Pohon yang besar."]] },
+      { t: "Paman sedang menjual buah di pasar pagi. Di mejanya ada pisang, nanas, dan semangka.",
+        qs: [["Siapa", "Siapa yang menjual buah?", "Paman."], ["Sedang Apa", "Paman sedang apa?", "Menjual buah."], ["Di Mana", "Di mana Paman berjualan?", "Di pasar pagi."], ["Berapa", "Ada berapa jenis buah di meja Paman?", "Tiga jenis."]] },
+      { t: "Tono sedang memakai sepatu baru berwarna biru di depan pintu. Ia akan berangkat ke sekolah bersama Ibu.",
+        qs: [["Siapa", "Siapa yang sedang memakai sepatu baru?", "Tono."], ["Sedang Apa", "Tono sedang apa?", "Memakai sepatu baru."], ["Di Mana", "Di mana Tono memakai sepatu?", "Di depan pintu."], ["Siapa", "Tono berangkat sekolah bersama siapa?", "Ibu."]] },
+      { t: "Bu Dewi sedang menjahit baju di ruang tamu. Anaknya, Lala, bermain boneka di lantai.",
+        qs: [["Siapa", "Siapa yang sedang menjahit?", "Bu Dewi."], ["Di Mana", "Di mana Bu Dewi menjahit?", "Di ruang tamu."], ["Sedang Apa", "Lala sedang apa?", "Bermain boneka."], ["Di Mana", "Di mana Lala bermain boneka?", "Di lantai."]] },
+      { t: "Pak Joko sedang menanam jagung di sawah. Seekor bebek berenang di parit dekat sawah itu.",
+        qs: [["Siapa", "Siapa yang sedang menanam jagung?", "Pak Joko."], ["Sedang Apa", "Pak Joko sedang apa?", "Menanam jagung."], ["Di Mana", "Di mana Pak Joko menanam jagung?", "Di sawah."], ["Hewan", "Hewan apa yang berenang di parit?", "Bebek."]] },
+      { t: "Bayi Nana sedang tertawa di kamar. Kakaknya, Oki, menunjukkan mainan kerincingan kepadanya.",
+        qs: [["Siapa", "Siapa yang sedang tertawa?", "Bayi Nana."], ["Di Mana", "Di mana Nana tertawa?", "Di kamar."], ["Sedang Apa", "Oki sedang apa?", "Menunjukkan mainan."], ["Benda", "Mainan apa yang ditunjukkan Oki?", "Kerincingan."]] },
+      { t: "Teman-teman sedang menggambar pelangi di kelas seni. Ibu guru membagikan krayon merah, kuning, dan biru.",
+        qs: [["Siapa", "Siapa yang membagikan krayon?", "Ibu guru."], ["Sedang Apa", "Teman-teman sedang apa?", "Menggambar pelangi."], ["Di Mana", "Di mana mereka menggambar?", "Di kelas seni."], ["Berapa", "Ada berapa warna krayon yang dibagikan?", "Tiga warna."]] },
+      { t: "Dokter Sari sedang memeriksa badan Yoga di klinik. Yoga duduk tenang sambil memeluk boneka dinosaurus.",
+        qs: [["Siapa", "Siapa yang memeriksa Yoga?", "Dokter Sari."], ["Sedang Apa", "Dokter Sari sedang apa?", "Memeriksa badan Yoga."], ["Di Mana", "Di mana Yoga diperiksa?", "Di klinik."], ["Benda", "Boneka apa yang dipeluk Yoga?", "Boneka dinosaurus."]] },
+      { t: "Keluarga Reza sedang piknik di pantai. Mereka makan semangka dan membuat istana pasir.",
+        qs: [["Siapa", "Siapa yang sedang piknik?", "Keluarga Reza."], ["Sedang Apa", "Apa yang mereka buat di pantai?", "Istana pasir."], ["Di Mana", "Di mana mereka piknik?", "Di pantai."], ["Makanan", "Buah apa yang mereka makan?", "Semangka."]] },
+      { t: "Tukang pos mengantar surat ke rumah Bu Ani dengan sepeda motor. Seekor anjing kecil menggonggong di pagar.",
+        qs: [["Siapa", "Siapa yang mengantar surat?", "Tukang pos."], ["Sedang Apa", "Tukang pos sedang apa?", "Mengantar surat."], ["Di Mana", "Di mana anjing kecil menggonggong?", "Di pagar."], ["Kendaraan", "Tukang pos naik apa?", "Sepeda motor."]] },
+      { t: "Maya sedang berenang di kolam bersama Ayah. Topi renang Maya berwarna kuning.",
+        qs: [["Siapa", "Siapa yang sedang berenang bersama Ayah?", "Maya."], ["Sedang Apa", "Maya dan Ayah sedang apa?", "Berenang."], ["Di Mana", "Di mana mereka berenang?", "Di kolam."], ["Warna", "Apa warna topi renang Maya?", "Kuning."]] },
+      { t: "Tiga anak sedang naik perahu kecil di danau. Seorang bapak mendayung, sementara anak-anak melambaikan tangan.",
+        qs: [["Berapa", "Ada berapa anak di perahu?", "Tiga anak."], ["Siapa", "Siapa yang mendayung perahu?", "Seorang bapak."], ["Di Mana", "Di mana perahu itu berada?", "Di danau."], ["Sedang Apa", "Anak-anak sedang apa?", "Melambaikan tangan."]] }
+    ] },
+  { id: "nk", prefix: "NK", name: "Nilai Kehidupan", cssVar: "--nk",
+    desc: "Mengajak si kecil bercerita tentang jujur, berbagi, tanggung jawab, dan sopan santun.",
+    cards: [
+      ["Kejujuran", "Rani menemukan uang seribu rupiah di lantai kelas.", "Apa yang sebaiknya Rani lakukan?", "Memberikannya kepada guru."],
+      ["Berbagi", "Anto membawa dua roti, sedangkan temannya lupa membawa bekal.", "Apa yang bisa Anto lakukan?", "Berbagi roti."],
+      ["Tanggung Jawab", "Setelah bermain, mainan Sita berserakan di lantai.", "Apa yang harus Sita lakukan?", "Merapikannya."],
+      ["Terima Kasih", "Kakek memberi Gina sebuah buku cerita.", "Apa yang Gina katakan?", "Terima kasih."],
+      ["Sopan Santun", "Kamu ingin lewat di depan orang yang sedang duduk.", "Apa yang sebaiknya kamu ucapkan?", "Permisi."],
+      ["Minta Maaf", "Kaki Tomi tidak sengaja menginjak kaki temannya.", "Apa yang sebaiknya Tomi ucapkan?", "Maaf."],
+      ["Menolong", "Nenek kesulitan membawa tas belanja yang berat.", "Apa yang bisa kamu lakukan?", "Menawarkan bantuan."],
+      ["Sabar", "Kamu menunggu giliran main ayunan, tetapi masih ada anak lain di sana.", "Apa yang sebaiknya kamu lakukan?", "Menunggu dengan sabar."],
+      ["Kejujuran", "Tanpa sengaja, Doni menumpahkan susu di karpet.", "Apa yang sebaiknya Doni lakukan?", "Mengaku jujur dan membantu membersihkan."],
+      ["Disiplin", "Sudah waktunya tidur, tetapi Fajar masih ingin menonton televisi.", "Apa yang sebaiknya Fajar lakukan?", "Mematikan televisi dan tidur."]
+    ] },
+  { id: "kk", prefix: "KK", name: "Kemandirian dan Keamanan", cssVar: "--kk",
+    desc: "Mengenali situasi tidak aman, berani meminta bantuan, dan belajar mandiri.",
+    cards: [
+      ["Perundungan", "Seorang anak mendorongmu dan mengambil bekalmu.", "Kepada siapa kamu bisa meminta bantuan?", "Guru atau orang tua."],
+      ["Orang Asing", "Orang yang tidak kamu kenal mengajakmu masuk ke mobilnya.", "Apa yang harus kamu lakukan?", "Menolak, pergi, dan memberi tahu orang dewasa tepercaya."],
+      ["Tersesat", "Kamu terpisah dari Ibu di pusat perbelanjaan.", "Siapa yang bisa kamu mintai tolong?", "Petugas atau penjaga toko."],
+      ["Api", "Kamu mencium bau asap dari arah dapur.", "Apa yang harus kamu lakukan?", "Segera memberi tahu orang dewasa."],
+      ["Mandiri", "Pagi hari, Salsa sudah bangun dan bersiap ke sekolah.", "Apa yang bisa Salsa lakukan sendiri?", "Memakai sepatu dan merapikan tempat tidur."],
+      ["Menyeberang", "Kamu ingin menyeberang jalan yang ramai.", "Apa yang sebaiknya kamu lakukan?", "Menggandeng orang dewasa dan menyeberang di tempat aman."],
+      ["Sentuhan", "Seseorang menyentuhmu dengan cara yang membuatmu tidak nyaman.", "Apa yang harus kamu lakukan?", "Berkata tidak, pergi, dan bercerita kepada orang tua."],
+      ["Benda Tajam", "Kamu melihat pisau tergeletak di meja dapur.", "Apa yang sebaiknya kamu lakukan?", "Tidak menyentuhnya dan memanggil orang dewasa."],
+      ["Mandiri", "Dika selesai minum dan gelasnya sudah kosong.", "Apa yang sebaiknya Dika lakukan dengan gelasnya?", "Menaruhnya di tempat cuci."],
+      ["Obat", "Kamu menemukan obat di atas meja.", "Apa yang harus kamu lakukan?", "Tidak memakannya dan memberi tahu orang dewasa."]
+    ] }
+];
+
+var app = document.getElementById("app");
+var state = { deck: [], i: 0, results: [], revealed: false, hideStory: false, mode: "", speechOk: ("speechSynthesis" in window) };
+
+function catById(id) { for (var k = 0; k < CATS.length; k++) if (CATS[k].id === id) return CATS[k]; return CATS[0]; }
+function shuffle(a) { a = a.slice(); for (var k = a.length - 1; k > 0; k--) { var j = Math.floor(Math.random() * (k + 1)); var t = a[k]; a[k] = a[j]; a[j] = t; } return a; }
+function pad(n) { return (n < 10 ? "0" : "") + n; }
+
+function storyCards(cat, si) {
+  var st = cat.stories[si];
+  return st.qs.map(function (qa, qi) {
+    return { cat: cat.id, topic: qa[0], story: st.t, q: qa[1], a: qa[2], codeLabel: "Cerita " + (si + 1) + " - Tanya " + (qi + 1) + "/" + st.qs.length, level: si < 10 ? 1 : 2 };
+  });
+}
+function allCards(cat) {
+  if (cat.stories) {
+    var out = [];
+    cat.stories.forEach(function (st, si) { out = out.concat(storyCards(cat, si)); });
+    return out;
+  }
+  return cat.cards.map(function (c, idx) {
+    return { cat: cat.id, topic: c[0], story: c[1], q: c[2], a: c[3], code: cat.prefix + pad(idx + 1), level: idx < 7 ? 1 : 2 };
+  });
+}
+
+function speak(text) {
+  if (!state.speechOk) return;
+  try {
+    var synth = window.speechSynthesis;
+    synth.cancel();
+    var u = new SpeechSynthesisUtterance(text);
+    u.lang = "id-ID";
+    u.rate = 0.85;
+    var voices = synth.getVoices ? synth.getVoices() : [];
+    for (var k = 0; k < voices.length; k++) { if (voices[k].lang && voices[k].lang.toLowerCase().indexOf("id") === 0) { u.voice = voices[k]; break; } }
+    synth.speak(u);
+  } catch (e) { /* suara tidak tersedia */ }
+}
+function stopSpeech() { try { if (state.speechOk) window.speechSynthesis.cancel(); } catch (e) {} }
+
+function showHome() {
+  stopSpeech();
+  var h = '<header class="intro">' +
+    '<span class="eyebrow">Permainan untuk berdua</span>' +
+    '<h1>Kartu Dengar</h1>' +
+    '<p class="lead">Latih anak mendengar dengan cermat dan berpikir cepat. Putar suaranya atau bacakan sendiri, lalu tanyakan pertanyaannya.</p>' +
+    '<span class="age">Untuk usia 5 sampai 10 tahun</span></header>';
+  h += '<div class="tiles">';
+  h += '<button class="tile mix" data-start="all"><span class="count">10<small>kartu</small></span><span class="txt"><h2>Campur semua</h2><p>Sepuluh kartu acak dari kelima kategori.</p></span></button>';
+  CATS.forEach(function (c) {
+    h += '<button class="tile" style="--c: var(' + c.cssVar + ')" data-start="' + c.id + '"><span class="count">' + (c.stories ? c.stories.length : c.cards.length) + '<small>' + (c.stories ? 'cerita' : 'kartu') + '</small></span><span class="txt"><h2>' + c.name + '</h2><p>' + c.desc + '</p></span></button>';
+  });
+  h += '</div>';
+  h += '<p class="note">' + (state.speechOk ? 'Suara dibacakan oleh perangkat Anda. Jika suaranya kurang jelas, orang tua bisa membacakan teks di kartu.' : 'Perangkat ini tidak punya suara pembaca. Orang tua bisa membacakan teks di kartu.') + '</p>';
+  app.innerHTML = h;
+  window.scrollTo(0, 0);
+  Array.prototype.forEach.call(app.querySelectorAll("[data-start]"), function (b) {
+    b.addEventListener("click", function () { startGame(b.getAttribute("data-start")); });
+  });
+}
+
+function startGame(id) {
+  var deck;
+  if (id === "all") {
+    var pool = [];
+    CATS.forEach(function (c) { pool = pool.concat(allCards(c)); });
+    deck = shuffle(pool).slice(0, 10);
+  } else if (catById(id).stories) {
+    var cat = catById(id);
+    var groups = cat.stories.map(function (st, si) { return storyCards(cat, si); });
+    deck = [];
+    shuffle(groups).forEach(function (g) { deck = deck.concat(g); });
+  } else {
+    deck = shuffle(allCards(catById(id)));
+  }
+  state.deck = deck; state.i = 0; state.results = []; state.revealed = false; state.mode = id;
+  renderCard();
+}
+
+function renderCard() {
+  var c = state.deck[state.i];
+  var cat = catById(c.cat);
+  var total = state.deck.length;
+  var showStory = !(state.hideStory && !state.revealed);
+  var h = '<div class="bar"><button class="btn" id="back">Kembali</button><span class="progress">Kartu ' + (state.i + 1) + ' dari ' + total + '</span></div>';
+  h += '<div class="dots" aria-hidden="true">';
+  for (var k = 0; k < total; k++) {
+    var cls = "dot";
+    if (state.results[k] === 1) cls += " done"; else if (state.results[k] === 0) cls += " skip";
+    if (k === state.i) cls += " now";
+    h += '<span class="' + cls + '"></span>';
+  }
+  h += '</div>';
+  h += '<section class="card" style="--cat: var(' + cat.cssVar + ')">';
+  h += '<div class="chips"><span class="chip"><b>' + cat.name + ':</b> ' + c.topic + '</span><span class="chip code">' + (c.codeLabel || (c.code + ' - Level ' + c.level)) + '</span></div>';
+  h += '<div class="panel"><div class="col"><h3>Pernyataan:</h3>' +
+    (showStory ? '<p class="body">' + c.story + '</p>' : '<p class="body hidden-story">Dengarkan ceritanya dulu, ya.</p>') +
+    '</div><div class="col"><h3>Pertanyaan:</h3><p class="body">' + c.q + '</p>' +
+    '<div class="answer' + (state.revealed ? '' : ' wait') + '" aria-live="polite">' + (state.revealed ? 'Jawaban: ' + c.a : 'Jawaban ditutup') + '</div></div></div>';
+  h += '<p class="credit">Kartu Dengar untuk bermain bersama anak</p></section>';
+
+  h += '<div class="actions"><button class="btn primary" id="sayStory">Dengar cerita</button><button class="btn primary" id="sayQ">Dengar pertanyaan</button>';
+  if (!state.revealed) h += '<button class="btn grow" id="reveal">Lihat jawaban</button>';
+  h += '</div>';
+  if (state.revealed) {
+    h += '<div class="actions"><button class="btn good grow" id="right">Anak menjawab benar</button><button class="btn grow" id="again">Belum tepat, lanjut</button></div>';
+  } else {
+    h += '<p class="hint">Biarkan anak menjawab dulu, lalu tekan Lihat jawaban.</p>';
+  }
+  h += '<label class="toggle" for="hideStory"><input type="checkbox" id="hideStory"' + (state.hideStory ? ' checked' : '') + '> Sembunyikan teks cerita (latihan mendengar)</label>';
+  app.innerHTML = h;
+
+  document.getElementById("back").addEventListener("click", showHome);
+  document.getElementById("sayStory").addEventListener("click", function () { speak(c.story); });
+  document.getElementById("sayQ").addEventListener("click", function () { speak(c.q); });
+  document.getElementById("hideStory").addEventListener("change", function (e) { state.hideStory = e.target.checked; renderCard(); document.getElementById("hideStory").focus(); });
+  var rv = document.getElementById("reveal");
+  if (rv) rv.addEventListener("click", function () { stopSpeech(); state.revealed = true; renderCard(); document.getElementById("right").focus(); });
+  var rt = document.getElementById("right");
+  if (rt) rt.addEventListener("click", function () { next(1); });
+  var ag = document.getElementById("again");
+  if (ag) ag.addEventListener("click", function () { next(0); });
+}
+
+function next(score) {
+  stopSpeech();
+  state.results[state.i] = score;
+  state.revealed = false;
+  if (state.i + 1 >= state.deck.length) { showResult(); return; }
+  state.i++;
+  renderCard();
+  window.scrollTo(0, 0);
+}
+
+function showResult() {
+  var total = state.deck.length;
+  var good = state.results.filter(function (r) { return r === 1; }).length;
+  var ratio = good / total;
+  var starsOn = ratio >= 0.85 ? 3 : ratio >= 0.5 ? 2 : 1;
+  var msg = starsOn === 3 ? "Pendengar yang hebat. Anak menangkap hampir semua cerita." : starsOn === 2 ? "Bagus sekali. Coba putar lagi untuk melatih kartu yang belum tepat." : "Awal yang baik. Ulangi permainan dan coba sembunyikan teks cerita secara bertahap.";
+  var star = function (on) { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z" fill="' + (on ? 'var(--lg)' : 'none') + '" stroke="var(--fg)" stroke-width="1.6" stroke-linejoin="round"/></svg>'; };
+  var h = '<div class="result"><span class="eyebrow">Permainan selesai</span><div class="stars" role="img" aria-label="' + starsOn + ' dari 3 bintang">';
+  for (var k = 1; k <= 3; k++) h += star(k <= starsOn);
+  h += '</div><div class="big">' + good + ' / ' + total + '</div><p class="lead">' + msg + '</p>';
+  h += '<div class="actions" style="justify-content:center"><button class="btn primary" id="replay">Main lagi</button><button class="btn" id="home">Pilih kategori</button></div></div>';
+  app.innerHTML = h;
+  window.scrollTo(0, 0);
+  document.getElementById("replay").addEventListener("click", function () { startGame(state.mode); });
+  document.getElementById("home").addEventListener("click", showHome);
+}
+
+showHome();
+</script>
+
+</body></html>
